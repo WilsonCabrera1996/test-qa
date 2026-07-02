@@ -1,0 +1,8 @@
+{
+  "request": {
+    "username": "qauser_1782962656976",
+    "password": "Password123!"
+  },
+  "status": 200,
+  "body": "Auth_token: cWF1c2VyXzE3ODI5NjI2NTY5NzYxNzgzNTYy"
+}

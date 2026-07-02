@@ -1,0 +1,58 @@
+CONCLUSIONES Y HALLAZGOS
+=========================
+
+RESUMEN DE RESULTADOS POR CASO
+--------------------------------
+
+Caso 1 - Signup usuario nuevo
+  Entrada:  { username: "<unico>", password: "Password123!" }
+  Salida:   HTTP 200, body = "" (cadena vacia)
+  Resultado: PASA
+
+Caso 2 - Signup usuario ya existente
+  Entrada:  mismo username usado en Caso 1
+  Salida:   HTTP 200, body = { "errorMessage": "This user already exist." }
+  Resultado: PASA
+
+Caso 3 - Login usuario y password correcto
+  Entrada:  username y password creados en Caso 1
+  Salida:   HTTP 200, body = "Auth_token: <token>" (texto plano)
+  Resultado: PASA
+
+Caso 4 - Login usuario y password incorrecto
+  Entrada:  username valido, password incorrecto
+  Salida:   HTTP 200, body = { "errorMessage": "Wrong password." }
+  Resultado: PASA
+
+HALLAZGOS PRINCIPALES
+-----------------------
+1. La API NUNCA responde con codigos de error HTTP (4xx/5xx), incluso
+   cuando la operacion falla logicamente (usuario duplicado, password
+   incorrecto). Siempre responde 200 OK. Esto no sigue las convenciones
+   REST estandar, donde se esperaria 201 (creado), 409 (conflicto) o
+   401 (no autorizado) segun el caso.
+
+2. El formato del body de respuesta es inconsistente:
+   - Signup exitoso: string vacio
+   - Signup duplicado / login incorrecto: objeto JSON con "errorMessage"
+   - Login exitoso: string de texto plano con formato "Auth_token: X"
+   Una API bien disenada mantendria un formato de respuesta uniforme
+   (por ejemplo, siempre JSON) sin importar si la operacion fue exitosa
+   o no.
+
+3. Al depender del contenido del body en vez del status HTTP para saber
+   si una operacion fue exitosa, cualquier cliente que consuma esta API
+   debe implementar logica adicional de "parsing" para detectar errores,
+   aumentando la complejidad de integracion.
+
+4. No se observo ningun mecanismo de rate limiting ni bloqueo tras
+   multiples intentos fallidos de login durante las pruebas realizadas.
+
+RECOMENDACIONES
+----------------
+- Usar codigos de estado HTTP acordes a cada resultado (201, 400, 401,
+  409, etc.).
+- Unificar el formato de respuesta (JSON) en todos los endpoints y
+  escenarios, exitosos o no.
+- Documentar formalmente el contrato de la API (ej. OpenAPI/Swagger)
+  para reducir ambiguedad a integradores externos.

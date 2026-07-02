@@ -1,0 +1,10 @@
+{
+  "request": {
+    "username": "qauser_1782962656976",
+    "password": "ClaveIncorrecta999"
+  },
+  "status": 200,
+  "body": {
+    "errorMessage": "Wrong password."
+  }
+}

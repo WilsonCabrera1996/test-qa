@@ -1,0 +1,44 @@
+CONCLUSIONES Y HALLAZGOS
+=========================
+
+RESULTADO GENERAL
+-------------------
+La prueba automatizada del flujo de compra en Demoblaze se ejecuto
+exitosamente, cubriendo los 4 pasos solicitados: agregar productos,
+visualizar carrito, completar formulario y finalizar compra.
+
+HALLAZGOS PRINCIPALES
+-----------------------
+1. Demoblaze usa alertas nativas del navegador (window.alert) para
+   confirmar acciones simples, como "Product added" al agregar un
+   producto al carrito. Esto requiere interceptar y aceptar
+   automaticamente estos alerts en la automatizacion
+   (cy.on('window:alert', ...)), ya que de otra forma el test se
+   queda bloqueado esperando una interaccion manual.
+
+2. El popup de confirmacion de compra ("Thank you for your purchase!")
+   usa la libreria SweetAlert (clase CSS "sweet-alert"), NO una alerta
+   nativa del navegador. Es un elemento HTML normal insertado en el DOM,
+   por lo que se puede validar con selectores CSS convencionales.
+
+3. Se detecto un problema de timing (carrera de eventos) entre el clic
+   en el boton "Purchase" y la renderizacion completa del modal de
+   "Place Order": si el clic ocurre antes de que el modal termine de
+   mostrarse, la confirmacion de compra puede no dispararse
+   correctamente. Se soluciono agregando una espera corta antes de
+   completar el formulario y aumentando el timeout de espera de la
+   confirmacion a 15 segundos.
+
+4. El sitio es una aplicacion de demostracion publica y real (no un
+   mock), por lo que los tiempos de respuesta del backend pueden variar
+   entre ejecuciones. Se recomienda mantener timeouts generosos y evitar
+   depender de tiempos fijos muy ajustados.
+
+RECOMENDACIONES
+----------------
+- Ejecutar la prueba varias veces (ej. 3-5 corridas) antes de
+  considerarla estable, dado que depende de un servicio externo real.
+- Considerar el uso de cy.intercept() para esperar explicitamente a que
+  las llamadas de red relevantes (agregar al carrito, procesar orden)
+  se completen, en vez de depender unicamente de esperas fijas
+  (cy.wait con milisegundos).

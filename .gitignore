@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+cypress/screenshots/
+cypress/videos/
+cypress/api-results/

@@ -1,0 +1,10 @@
+{
+  "request": {
+    "username": "qauser_1782962656976",
+    "password": "Password123!"
+  },
+  "status": 200,
+  "body": {
+    "errorMessage": "This user already exist."
+  }
+}
